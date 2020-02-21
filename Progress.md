@@ -52,20 +52,19 @@ It uses the hash as a seed to a pseudo-random generator, which offers more flexi
 var cnv = document.querySelector("canvas"), ctx = cnv.getContext("2d"),
 hash=s=>{for(var i=0,h=9;i<s.length;)h=Math.imul(h^s.charCodeAt(i++),9**9);return h^h>>>9}
 function gen(q) {
-    var LCG=a=>_=>(a=Math.imul(9**9,a)>>>0)/2**32,
-    rnd = LCG(q), s = 8, sc = cnv.width/s, n = s*s; // s = size (8x8)
-    ctx.clearRect(0, 0, cnv.width, cnv.height);
-    ctx.setTransform(1, 0, 0, 1, 0, 0); // reset rotate
-    if(rnd()>.5) ctx.rotate(1.57), ctx.translate(0, -cnv.width); // rotate 90 (Math.PI/2)
-    for(var i=0,seq=[]; i<n/2; i++) seq[i] = rnd()>.5;
-    seq = seq.concat(seq.slice().reverse()); // append reversed pattern
-    for(var x=y=i=0; i<n; i++,x=i%s) {
-        if(!i || i === n/2) ctx.fillStyle = `hsl(${rnd()*360},${25+rnd()*56}%,${32+rnd()*25}%)`;
-        if(i && !x) y++;
-        if(seq[i]) ctx.fillRect(x*sc, y*sc, sc, sc);
-    }
-}
-</script>
+  var LCG=a=>_=>(a=Math.imul(9**9,a)>>>0)/2**32,
+  rnd=LCG(q), s=8, sc=cnv.width/s, n=s*s; // s = size (8x8)
+  ctx.clearRect(0,0,cnv.width,cnv.height);
+  ctx.setTransform(1,0,0,1,0,0); // reset rotate
+  if(rnd()>.5) ctx.rotate(1.57), ctx.translate(0,-cnv.width); // rotate 90 (Math.PI/2)
+  for(var i=0,seq=[]; i<n/2; i++) seq[i]=rnd()>.5;
+  seq = seq.concat(seq.slice().reverse()); // append reversed pattern
+  for(var x=y=i=0; i<n; i++,x=i%s) {
+      if(!i || i==n/2) ctx.fillStyle=`hsl(${rnd()*360},${25+rnd()*56}%,${32+rnd()*25}%)`;
+      if(i && !x) y++;
+      if(seq[i]) ctx.fillRect(x*sc,y*sc,sc,sc);
+  }
+}</script>
 ```
 
 ```js
