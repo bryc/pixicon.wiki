@@ -45,7 +45,38 @@ Soon after I came up with this version:
 
 ![image](https://user-images.githubusercontent.com/1408749/74900311-5b81df00-536d-11ea-8fb5-a5c298e550b5.png)
 
-It uses the hash as a seed to a pseudo-random generator, which offers more flexibility. It reverses the pixel array which creates an x-y reflection rather than just x. I also gave a 90-degree rotation mode. Unfortunately, the generated patterns aren't very nice looking or memorable. I also opted to use HSL colors.
+It uses the hash as a seed to a pseudo-random generator, which offers more flexibility. It reverses the pixel array which creates an x-y reflection rather than just x. I also added HSL colors and 90-degree rotation for more variation. Unfortunately, the generated patterns aren't that nice looking or memorable.
+
+```html
+<input oninput=gen(hash(this.value))><br><canvas width=128 height=128></canvas><script>
+var cnv = document.querySelector("canvas"), ctx = cnv.getContext("2d"),
+hash=s=>{for(var i=0,h=9;i<s.length;)h=Math.imul(h^s.charCodeAt(i++),9**9);return h^h>>>9}
+function gen(q) {
+    var LCG=a=>_=>(a=Math.imul(9**9,a)>>>0)/2**32,
+    rnd = LCG(q), s = 8, sc = cnv.width/s, n = s*s; // s = size (8x8)
+    ctx.clearRect(0, 0, cnv.width, cnv.height);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); // reset rotate
+    if(rnd()>.5) ctx.rotate(1.57), ctx.translate(0, -cnv.width); // rotate 90 (Math.PI/2)
+    for(var i=0,seq=[]; i<n/2; i++) seq[i] = rnd()>.5;
+    seq = seq.concat(seq.slice().reverse()); // append reversed pattern
+    for(var x=y=i=0; i<n; i++,x=i%s) {
+        if(!i || i === n/2) ctx.fillStyle = `hsl(${rnd()*360},${25+rnd()*56}%,${32+rnd()*25}%)`;
+        if(i && !x) y++;
+        if(seq[i]) ctx.fillRect(x*sc, y*sc, sc, sc);
+    }
+}
+</script>
+```
+
+```js
+// notes:
+oldcolor = `hsl(${rnd()*360},${25+rnd()*80}%,${25+rnd()*25}%)` // original colors
+newcolor = `hsl(${rnd()*360},${25+rnd()*56}%,${32+rnd()*25}%)` // less saturated, less dark
+// later algorithm: generate specific number of pixels within range, then shuffle
+for(var f = n/2/3.5, h = n/2/1.3, i = 0, u = ~~(rnd()*(h-f+1)+f); i<u; s++) a[i] = 1;
+for(var v, i = n/2; i;) v = ~~(rnd()*i--), [a[i], a[v]] = [a[v], a[i]];
+```
+
 
 A slight update to this version brings back horizontal flipping only (10x10 version):
 
