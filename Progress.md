@@ -1,36 +1,43 @@
-My hash icon adventures.
+My hash icon adventures. Documenting my old code and techniques.
 
 # 05/03/2017
 
 I originally wrote a GitHub-like generator, with a very simple premise:
 
 - A 32-bit hash is provided as input. 3 bytes of the hash represent the RGB colors.
-- The 4th and final byte represents a pixel pattern. This pattern is then flipped horizontally.
+- The 4th and final byte represents a 2x4 pixel pattern. This pattern is then mirrored horizontally.
 
 ![image](https://user-images.githubusercontent.com/1408749/74900596-55d8c900-536e-11ea-888c-b88ed1d1510b.png)
 
-Very limited, but it's a start. Here is code for a _2-color version_:
+With only 8 pixels (2x4), it's even more limited than the 15 pixels (3x5) of GitHub. But it's a start. Colors aren't great and there is a 1 in 256 chance that a pattern will be completely empty.
+
+Here is the code:
 
 ```html
-<input><br><canvas width=128 height=128></canvas><script>
-var cnv = document.querySelector("canvas"), ctx = cnv.getContext("2d"),
+<input oninput=gen(hash(this.value))><br><canvas width=128 height=128></canvas><script>
+cnv = document.querySelector("canvas"), ctx = cnv.getContext("2d"),
 hash=s=>{for(var i=0,h=9;i<s.length;)h=Math.imul(h^s.charCodeAt(i++),9**9);return h^h>>>9}
-function gen() {
-    ctx.clearRect(0, 0, 128, 128);
-    for(let i = 0, n = 32, q = hash(this.value); i < 2; i++, q ^= 9**10) {
-        ctx.beginPath();
-        for(let j = 0; j < n; j += 2) {
-            if(q&255 & Math.pow(2,j))
-                ctx.rect(0*n, j/2*n, n, n),  ctx.rect(3*n, j/2*n, n, n);
-            if(q&255 & Math.pow(2,j+1))
-                ctx.rect(1*n, j/2*n, n, n),  ctx.rect(2*n, j/2*n, n, n);
-        }
-        ctx.fillStyle = "#"+(q>>>8).toString(16).padStart(6,0), ctx.fill(); 
-    }
-}
-document.querySelector("input").oninput = gen;
-</script>
+function gen(q) {
+    ctx.clearRect(0,0,128,128), ctx.fillStyle = "#"+(q>>>8).toString(16).padStart(6,0);
+    for(let j = 0, s = 32; j < 4; j++)
+    q & 2**(  j) && (ctx.fillRect(0,j*s,s,s), ctx.fillRect(3*s,j*s,s,s)),
+    q & 2**(4+j) && (ctx.fillRect(s,j*s,s,s), ctx.fillRect(2*s,j*s,s,s));
+}</script>
 ```
+Slightly modified version that does GitHub (3x5) identicons:
+```html
+<input oninput=gen(hash(this.value))><br><canvas width=160 height=160></canvas><script>
+cnv = document.querySelector("canvas"), ctx = cnv.getContext("2d"),
+hash=s=>{for(var i=0,h=9;i<s.length;)h=Math.imul(h^s.charCodeAt(i++),9**9);return h^h>>>9}
+function gen(q) {
+    ctx.clearRect(0,0,160,160), ctx.fillStyle = `hsl(${q%360},55%,60%)`;
+    for(let j = 0, s = 32; j < 5; j++)
+    q & 2**(   j) && (ctx.fillRect(0,j*s,s,s), ctx.fillRect(4*s,j*s,s,s)),
+    q & 2**(5 +j) && (ctx.fillRect(s,j*s,s,s), ctx.fillRect(3*s,j*s,s,s)),
+    q & 2**(10+j) &&  ctx.fillRect(2*s,j*s,s,s);
+}</script>
+```
+
 
 # 10/03/2017
 
@@ -40,11 +47,11 @@ Soon after I came up with this version:
 
 It uses the hash as a seed to a pseudo-random generator, which offers more flexibility. It reverses the pixel array which creates an x-y reflection rather than just x. I also gave a 90-degree rotation mode. Unfortunately, the generated patterns aren't very nice looking or memorable. I also opted to use HSL colors.
 
-A slight update to this version brings back horizontal flipping only:
+A slight update to this version brings back horizontal flipping only (10x10 version):
 
 ![](https://user-images.githubusercontent.com/1408749/44134885-ad034b72-a034-11e8-8742-47a88f43242e.png)
 
-Two colors as separate layers:
+Two colors as separate layers (newer version, not sure if I have code of this revision):
 
 ![](https://user-images.githubusercontent.com/1408749/44201988-b43d3f80-a118-11e8-8025-80d2c59a7c2e.png)
 
