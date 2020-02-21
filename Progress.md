@@ -19,7 +19,7 @@ cnv = document.querySelector("canvas"), ctx = cnv.getContext("2d"),
 hash=s=>{for(var i=0,h=9;i<s.length;)h=Math.imul(h^s.charCodeAt(i++),9**9);return h^h>>>9}
 function gen(q) {
     ctx.clearRect(0,0,128,128), ctx.fillStyle = "#"+(q>>>8).toString(16).padStart(6,0);
-    for(let j = 0, s = 32; j < 4; j++)
+    for(var j = 0, s = 32; j < 4; j++)
     q & 2**(  j) && (ctx.fillRect(0,j*s,s,s), ctx.fillRect(3*s,j*s,s,s)),
     q & 2**(4+j) && (ctx.fillRect(s,j*s,s,s), ctx.fillRect(2*s,j*s,s,s));
 }</script>
@@ -31,7 +31,7 @@ cnv = document.querySelector("canvas"), ctx = cnv.getContext("2d"),
 hash=s=>{for(var i=0,h=9;i<s.length;)h=Math.imul(h^s.charCodeAt(i++),9**9);return h^h>>>9}
 function gen(q) {
     ctx.clearRect(0,0,160,160), ctx.fillStyle = `hsl(${q%360},55%,60%)`;
-    for(let j = 0, s = 32; j < 5; j++)
+    for(var j = 0, s = 32; j < 5; j++)
     q & 2**(   j) && (ctx.fillRect(0,j*s,s,s), ctx.fillRect(4*s,j*s,s,s)),
     q & 2**(5 +j) && (ctx.fillRect(s,j*s,s,s), ctx.fillRect(3*s,j*s,s,s)),
     q & 2**(10+j) &&  ctx.fillRect(2*s,j*s,s,s);
