@@ -259,11 +259,22 @@ Things to avoid:
 
 To check if two colors are different enough, I can use a "Euclidean distance" of two RGB colors:
 ```js
-function coldis(c1, c2) {
+function cdis(c1, c2) {
   var rd = c1[0]-c2[0], gd = c1[1]-c2[1], bd = c1[2]-c2[2];
   return Math.sqrt(rd*rd + gd*gd + bd*bd);
 }
 ```
+
+Converting HSV to RGB is surprisingly simple:
+
+```js
+function hsv2rgb(hsv) {
+  var h=hsv[0]/60, s=hsv[1]/100, v=hsv[2]/100, f=h-~~h,
+  p=255*v*(1-s), q=255*v*(1-s*f), t=255*v*(1-s*(1-f)), v=255*v;
+  return [[v,t,p],[q,v,p],[p,v,t],[p,q,v],[t,p,v],[v,p,q]][~~h%6];
+}
+```
+
 
 ## Pattern design
 
