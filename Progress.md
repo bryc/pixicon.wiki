@@ -9,7 +9,7 @@ I originally wrote a GitHub-like generator, with a very simple premise:
 
 ![image](https://user-images.githubusercontent.com/1408749/74900596-55d8c900-536e-11ea-888c-b88ed1d1510b.png)
 
-With only 8 pixels (2x4), it's even more limited than the 15 pixels (3x5) of GitHub. But it's a start. Colors aren't great and there is a 1 in 256 chance that a pattern will be completely empty.
+With only 8 pixels (2x4), it's even worse than GitHub's icons. But it's a start.
 
 Here is the code:
 
