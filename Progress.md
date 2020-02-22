@@ -290,6 +290,13 @@ Things to avoid:
 1. Extreme light colors or extreme dark colors. We want the icons to blend into any background.
 2. Color clash. Colors that just don't look good together, usually due to too high or too similar perceived brightness.
 
+To check if two colors are different enough, I can use a "Euclidean distance" of two RGB colors:
+```js
+function coldis(c1, c2) {
+  var rd = c1[0]-c2[0], gd = c1[1]-c2[1], bd = c1[2]-c2[2];
+  return Math.sqrt(rd*rd + gd*gd + bd*bd);
+}
+```
 
 ## Pattern design
 
