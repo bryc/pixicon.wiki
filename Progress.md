@@ -226,21 +226,73 @@ document.querySelector("input").oninput = gen; gen()
 ```
 -->
 
-# Pixicon2
+# Pixicon v2
+
+_Ultimately I plan to rewrite pixicon for v3. Pixicon 2 was mostly experimental and got a bit out of hand with the code size and bugs. So I won't add any code here._
+
+The second version of pixicon skyrocketed in code size, in an effort to add triangle shapes into the mix. The initial version combined the horizontal reflection mode with the reversed mode, to maximize the variety of patterns. Unfortunately the xy patterns still look pretty messy. The horizontal reflection mode also doesn't look too good when the canvas is rotated 90 degrees.
+
+![](https://user-images.githubusercontent.com/1408749/75085501-16d67f00-54f8-11ea-94f8-394d4f73cdef.png)
+
+Later I added four-fold symmetry (however not fully diagonally symmetric), which greatly improved the look/feel of the icons. In some cases I used two alternating patterns.
+Compare the same icons using pixel vs. triangle mode. 
 
 ![](https://user-images.githubusercontent.com/1408749/44135563-9091eb44-a037-11e8-8593-3d260853a48d.png)
 
-Eventually I tried exploring more types of symmetry, and added triangles. The triangles required quite a bit of complicated code, and I have since decided to go back to just pixels/squares to simplify things.
+One of the main issues with this scheme is that true symmetry was not a guarantee, particularly when using triangles in the diagonal symmetry mode. I also wasn't 100% happy with the color usage and wanted to find ways to get more variable color schemes algorithmically.
 
+Eventually I came up with this proof of concept (none of these changes have been committed, as it's only experimental):
 
-I wanted to have highly variable color schemes that looked nice, and came up with this using a list of ~1800 palettes (50kB):
+![](https://user-images.githubusercontent.com/1408749/74900106-c2eb5f00-536c-11ea-9a98-401c7ec867f2.gif)
 
-![output_4pBpkZ](https://user-images.githubusercontent.com/1408749/74900106-c2eb5f00-536c-11ea-9a98-401c7ec867f2.gif)
+I forced diagonal symmetry, and hard-coded a fix for the triangles to reflect properly. Then added a hard-coded set of 1000+ palettes.
 
-Ultimately the triangles were confusing me on how to reflect/rotate them to achieve the proper symmetry, so sticking with squares seemed best. I encountered some unavoidable anti-aliasing issues that are really annoying.
+The major difference is that the background color can now vary, leading to some interesting textures, however the pattern design itself is often harder to discern as a result. Having a prominent background color often made the image too 'busy' and hindered the 'shape' of the image and made it less recognizable. I also encountered some unavoidable anti-aliasing issues with the triangles that are really annoying.
 
-I also felt that having a prominent background color made the image too 'busy' and hindered the 'shape' of the image and made it less recognizable. I decided on this instead:
+I decided to take the triangles away, and reduce the size of the background, so that the border patterns were more discernable:
 
 ![](https://user-images.githubusercontent.com/1408749/74905604-993a3400-537c-11ea-8352-4fa04066467a.gif)
 
-Of course this is also using the 50kB palette set, which is too large and has some 'bad' palettes that are too bright or overly-saturated. Ultimately I need a way to generate random palettes that look at good and varied as above. And combine multiple different symmetry types to form the actual patterns.
+I think this works well, as it still gives a bit of 'body' to the image rather than have everything just get splattered onto a white canvas. I may also add differing patterns of the background, such as a brighter centerpiece, so that not all patterns will be dark in the middle.
+
+Also, as nice as those color palettes are, they aren't randomly generated. All 1500+ palettes take up a good 50kB of code so that's not good. I'll mostly use them as references to create an algorithmic generator that gets close.
+
+# Pixicon v3
+
+I plan to rewrite pixicon to be significantly shorter and more efficient than v2. I will also remove the triangles for now and focus on squares/pixels. After I get a rock solid pattern and palette generator, with tons of variety and no ugly modes, then I will see if I can add more shapes later. 
+
+However, there is a ton of unexplored potential in how these patterns can be generated. A radically-symmetric patch is just the tip of the iceberg (albeit one of the most striking ones).
+
+## Concept
+
+The direction I'm headed in is that of layers. The big revelation in pixicon v2 was that of multiple draws (or passes) on top of each other, using different colors each time. I originally started with 3 such draws: Pattern 1, Pattern 2, which gets painted over 1, and the 'Cross', which occupies the yet-untouched horizontal and vertical lines of symmetry.
+
+Going forward, I want to formalize that construction:
+
+1. Background layer. One pass, one color. Typically a square at least one pixel less than the canvas. 3x3 centerpiece can be omitted (or brightened?)
+2. Pattern layer. Two passes, two colors. This is what defines the pattern to be used in the 4 quadrants. Different types of pattern symmetry and alternating patterns should be employed. Also a 'wide' mode for when cross section is same color as this layer.
+3. The 'top' layer. This is typically what colors the 'Cross' of the image. however I am considering adding different modes, for example perhaps a 3x3 centerpiece pattern, an X cross, or a pattern which goes along the edge as a 'frame'. Not sure if it should be one color or not.
+
+
+## Palette design
+
+Four colors should be good enough for the full icon. Maybe a bit of color math can be used to make it a bit flashier.
+
+Constructing the palette should be done by choosing different settings such as:
+
+1. Brightness gradient variants - how much the light/dark contrast should be, whether to skew towards one or the other.
+2. Saturation variants - how much saturation should be used in colors, the contrast between saturation in colors, whether to use no saturation in some cases.
+3. Hue variants - whether to use 1 or 2 hues, or a 3-color 'gradient'. Ideally no 2 hues should be visually similar.
+
+Then the final palette is constructed from the above settings.
+
+Things to avoid:
+1. Extreme light colors or extreme dark colors. We want the icons to blend into any background.
+2. Color clash. Colors that just don't look good together, usually due to too high or too similar perceived brightness.
+
+
+## Pattern design
+
+I definitely want to stick with the 11x11 size, as it's small enough to differentiate at 32x32 or 48x48 sizes.
+
+It will be best to designing the pattern procedurally. Choosing the base pattern, background, the inner pattern, and the overlay pattern.
