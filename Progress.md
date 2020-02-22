@@ -44,7 +44,7 @@ hash=s=>{for(var i=0,h=9;i<s.length;)h=Math.imul(h^s.charCodeAt(i++),9**9);retur
 function gen(q,cnv) {
     var ctx=cnv.getContext("2d");
     ctx.fillStyle = "#EEE", ctx.fillRect(0,0,160,160);
-    ctx.fillStyle = `hsl(${q%360},55%,60%)`;
+    ctx.fillStyle = `hsl(${q%360},50%,50%)`;
     for(var j = 0, s = 32; j < 5; j++)
     q & 2**(   j) && (ctx.fillRect(0,j*s,s,s), ctx.fillRect(4*s,j*s,s,s)),
     q & 2**(5 +j) && (ctx.fillRect(s,j*s,s,s), ctx.fillRect(3*s,j*s,s,s)),
