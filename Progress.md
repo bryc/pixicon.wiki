@@ -59,8 +59,6 @@ for(var i=0; i<176; i++) {
 <style>canvas#a{width:30;margin:4}
 body{text-align:center;width:640;margin:auto;margin-top:9}</style>
 ```
-
-
 # 10/03/2017
 
 I came up with this version a few days later (which formed the base of pixicon v1 in Dec 2017):
@@ -102,7 +100,7 @@ for(var i=0; i<176; i++) {
 // notes:
 oldcolor = `hsl(${rnd()*360},${25+rnd()*80}%,${25+rnd()*25}%)` // original colors
 newcolor = `hsl(${rnd()*360},${25+rnd()*56}%,${32+rnd()*25}%)` // less saturated, less dark
-newcolo2 = `hsl(${rng()*360},${25+rng()*50}%,${28+rng()*25}%)` // slightly modified
+newcolo2 = `hsl(${rnd()*360},${25+rnd()*50}%,${28+rnd()*25}%)` // slightly modified
 // later algorithm: generate specific number of pixels within range, then shuffle
 for(var f = n/2/3.5, h = n/2/1.3, i = 0, u = ~~(rnd()*(h-f+1)+f); i<u; s++) a[i] = 1;
 for(var v, i = n/2; i;) v = ~~(rnd()*i--), [a[i], a[v]] = [a[v], a[i]];
@@ -194,37 +192,6 @@ for(var i=0; i<176; i++) {
 </script>
 <style>canvas{margin:4}body{text-align:center;width:640;margin:auto;margin-top:9}</style>
 ```
-
-<!--
-Two colors as separate layers (newer version, not sure if I have code of this revision):
-![](https://user-images.githubusercontent.com/1408749/44201988-b43d3f80-a118-11e8-8025-80d2c59a7c2e.png)
-Here is the code for the 2-color layer version:
-```html
-<input><br><canvas width=128 height=128></canvas><script>
-var cnv = document.querySelector("canvas"), ctx = cnv.getContext("2d"),
-hash=s=>{for(var i=0,h=9;i<s.length;)h=Math.imul(h^s.charCodeAt(i++),9**9);return h^h>>>9}
-function gen() {
-    var LCG=s=>_=>((s=Math.imul(9**10,s))>>>0)/2**32, rnd = LCG(hash(this.value));
-    var s = 8, sc = cnv.width/s, n = s*s;
-    var ctx = cnv.getContext("2d");
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, cnv.width, cnv.height);
-    ctx.rotate(90 * Math.PI / 180), ctx.translate(0, -cnv.width);
-    for(var j = 0; j < 2; j++) {
-        ctx.fillStyle = `hsl(${rnd()*360},${21+rnd()*25}%,${(j?9:44)+rnd()*22}%)`;
-        for(var seq = [], i = 0; i < n/2; i++) {seq[i] = rnd() > .5;}
-        for(var i=0, arr2=[]; i<seq.length; i++) arr2[i]=seq[i-2*(i%8)+8-1];
-        seq = seq.concat(arr2.reverse());
-        for(var x=y=i=0; i<n; i++,x=i%s) {
-            if(i !== 0 && x === 0) y++;
-            if(seq[i]) ctx.fillRect(x*sc, y*sc, sc, sc);
-        }
-    }
-}
-document.querySelector("input").oninput = gen; gen()
-</script>
-```
--->
 
 # Pixicon v2
 
