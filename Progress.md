@@ -14,49 +14,72 @@ With only 8 pixels (2x4), it's even more limited than the 15 pixels (3x5) of Git
 Here is the code:
 
 ```html
-<input oninput=gen(hash(this.value))><br><canvas width=128 height=128></canvas><script>
-cnv = document.querySelector("canvas"), ctx = cnv.getContext("2d"),
+<input placeholder='Type here'oninput=gen(hash(this.value),document.querySelector('canvas'))><br>
+<canvas width=128 height=128></canvas><div id=o></div>
+<script>
 hash=s=>{for(var i=0,h=9;i<s.length;)h=Math.imul(h^s.charCodeAt(i++),9**9);return h^h>>>9}
-function gen(q) {
-    ctx.clearRect(0,0,128,128), ctx.fillStyle = "#"+(q>>>8).toString(16).padStart(6,0);
+function gen(q,cnv) {
+    var ctx=cnv.getContext("2d");
+    ctx.fillStyle = "#EEE", ctx.fillRect(0,0,160,160);
+    ctx.fillStyle = "#"+(q>>>8).toString(16).padStart(6,0);
     for(var j = 0, s = 32; j < 4; j++)
     q & 2**(  j) && (ctx.fillRect(0,j*s,s,s), ctx.fillRect(3*s,j*s,s,s)),
     q & 2**(4+j) && (ctx.fillRect(s,j*s,s,s), ctx.fillRect(2*s,j*s,s,s));
-}</script>
+}
+gen(Math.random()*2**32, document.querySelector("canvas"));
+for(var i=0; i<176; i++) {
+    var c = document.createElement("canvas"); c.id='a'; c.width=128, c.height=128; 
+    gen(Math.random()*2**32, c); document.querySelector("div#o").appendChild(c);
+} 
+</script>
+<style>canvas#a{width:32;margin:4}
+body{text-align:center;width:640;margin:auto;margin-top:9}</style>
 ```
 Slightly modified version that does GitHub (3x5) identicons:
 ```html
-<input oninput=gen(hash(this.value))><br><canvas width=160 height=160></canvas><script>
-cnv = document.querySelector("canvas"), ctx = cnv.getContext("2d"),
+<input placeholder='Type here'oninput=gen(hash(this.value),document.querySelector('canvas'))><br>
+<canvas width=160 height=160></canvas><div id=o></div>
+<script>
 hash=s=>{for(var i=0,h=9;i<s.length;)h=Math.imul(h^s.charCodeAt(i++),9**9);return h^h>>>9}
-function gen(q) {
-    ctx.clearRect(0,0,160,160), ctx.fillStyle = `hsl(${q%360},55%,60%)`;
+function gen(q,cnv) {
+    var ctx=cnv.getContext("2d");
+    ctx.fillStyle = "#EEE", ctx.fillRect(0,0,160,160);
+    ctx.fillStyle = `hsl(${q%360},55%,60%)`;
     for(var j = 0, s = 32; j < 5; j++)
     q & 2**(   j) && (ctx.fillRect(0,j*s,s,s), ctx.fillRect(4*s,j*s,s,s)),
     q & 2**(5 +j) && (ctx.fillRect(s,j*s,s,s), ctx.fillRect(3*s,j*s,s,s)),
     q & 2**(10+j) &&  ctx.fillRect(2*s,j*s,s,s);
-}</script>
+}
+gen(Math.random()*2**32, document.querySelector("canvas"));
+for(var i=0; i<176; i++) {
+    var c = document.createElement("canvas"); c.id='a'; c.width=160, c.height=160; 
+    gen(Math.random()*2**32, c); document.querySelector("div#o").appendChild(c);
+} 
+</script>
+<style>canvas#a{width:30;margin:4}
+body{text-align:center;width:640;margin:auto;margin-top:9}</style>
 ```
 
 
 # 10/03/2017
 
-Soon after I came up with this version:
+I came up with this version a few days later (which formed the base of pixicon v1 in Dec 2017):
 
 ![image](https://user-images.githubusercontent.com/1408749/74900311-5b81df00-536d-11ea-8fb5-a5c298e550b5.png)
 
-It uses the hash as a seed to a pseudo-random generator, which offers more flexibility. It reverses the pixel array which creates an x-y reflection rather than just x. I also added HSL colors and 90-degree rotation for more variation. Unfortunately, the generated patterns aren't that nice looking or memorable.
+It uses the hash as a seed to a **pseudo-random generator**, offering more flexibility. It reverses the pixel array, creating an xy reflection rather than just x. I also added HSL colors and 90-degree rotation for more variation. Unfortunately, the generated patterns aren't that nice looking or memorable.
 
 ```html
-<input oninput=gen(hash(this.value))><br><canvas width=128 height=128></canvas><script>
-var cnv = document.querySelector("canvas"), ctx = cnv.getContext("2d"),
+<input placeholder='Type here'oninput=gen(hash(this.value),document.querySelector('canvas'))><br>
+<canvas width=192 height=192></canvas><div id=o></div>
+<script>
 hash=s=>{for(var i=0,h=9;i<s.length;)h=Math.imul(h^s.charCodeAt(i++),9**9);return h^h>>>9}
-function gen(q) {
+function gen(q, cnv) {
   var LCG=a=>_=>(a=Math.imul(9**9,a)>>>0)/2**32,
-  rnd=LCG(q), s=8, sc=cnv.width/s, n=s*s; // s = size (8x8)
-  ctx.clearRect(0,0,cnv.width,cnv.height);
+  rnd=LCG(q), s=8, sc=cnv.width/s, n=s*s, ctx=cnv.getContext("2d"); // s = size (8x8)
+  ctx.fillStyle = "#EEE", ctx.fillRect(0,0,cnv.width,cnv.height);
   ctx.setTransform(1,0,0,1,0,0); // reset rotate
-  if(rnd()>.5) ctx.rotate(1.57), ctx.translate(0,-cnv.width); // rotate 90 (Math.PI/2)
+  if(rnd()>.5) ctx.rotate(Math.PI/2), ctx.translate(0,-cnv.width); // rotate 90
   for(var i=0,seq=[]; i<n/2; i++) seq[i]=rnd()>.5;
   seq = seq.concat(seq.slice().reverse()); // append reversed pattern
   for(var x=y=i=0; i<n; i++,x=i%s) {
@@ -64,29 +87,118 @@ function gen(q) {
       if(i && !x) y++;
       if(seq[i]) ctx.fillRect(x*sc,y*sc,sc,sc);
   }
-}</script>
+}
+gen(Math.random()*2**32, document.querySelector("canvas"));
+for(var i=0; i<176; i++) {
+    var c = document.createElement("canvas"); c.width=32, c.height=32; 
+    gen(Math.random()*2**32, c); document.querySelector("div#o").appendChild(c);
+} 
+</script>
+<style>canvas{margin:4}body{text-align:center;width:640;margin:auto;margin-top:9}</style>
+</script>
 ```
 
 ```js
 // notes:
 oldcolor = `hsl(${rnd()*360},${25+rnd()*80}%,${25+rnd()*25}%)` // original colors
 newcolor = `hsl(${rnd()*360},${25+rnd()*56}%,${32+rnd()*25}%)` // less saturated, less dark
+newcolo2 = `hsl(${rng()*360},${25+rng()*50}%,${28+rng()*25}%)` // slightly modified
 // later algorithm: generate specific number of pixels within range, then shuffle
 for(var f = n/2/3.5, h = n/2/1.3, i = 0, u = ~~(rnd()*(h-f+1)+f); i<u; s++) a[i] = 1;
 for(var v, i = n/2; i;) v = ~~(rnd()*i--), [a[i], a[v]] = [a[v], a[i]];
+// Set canvas dimensions if not already set (performance boost). Not sure if still relevant
+if(t.width !== q) {
+  t.width = t.height = q,
+  t.style.imageRendering = "-moz-crisp-edges",
+  t.style.imageRendering = "pixelated";
+}
+// old HSL generator 1
+    function HSL(col, sat, lit) {
+        function round(i){return Math.round(i)}
+        var H = round(col* (360/96) % 360);
+        var S = round(20 + (sat/255 * 80 % 80));
+        var L = round(25 + (lit/255 * 26 % 26));
+        return "hsl("+H+","+S+"%,"+L+"%)";
+    }
+// old HSL generator 2
+function z(t, r, e, i=0) {
+    var set = [
+        [999*t%360, 24+80*r%40, 26+70*e%40],
+        [999*t%360, 9*r%10, 15+36*e%50],
+        [999*t%360, 14*r%40, 37+36*e%40]
+    ];
+    return "hsl("+ ~~set[i][0] +","+ ~~set[i][1] +"%,"+ ~~set[i][2] +"%)";
+}
+
 ```
 
-
-A slight update to this version brings back horizontal flipping only (10x10 version):
+A slight update to this version using horizontal flipping:
 
 ![](https://user-images.githubusercontent.com/1408749/44134885-ad034b72-a034-11e8-8742-47a88f43242e.png)
 
+```html
+<input placeholder='Type here'oninput=gen(hash(this.value),document.querySelector('canvas'))><br>
+<canvas width=190 height=190></canvas><div id=o></div>
+<script>
+hash=s=>{for(var i=0,h=9;i<s.length;)h=Math.imul(h^s.charCodeAt(i++),9**9);return h^h>>>9}
+function gen(q, cnv) {
+  var LCG=a=>_=>(a=Math.imul(9**9,a)>>>0)/2**32,
+  rnd=LCG(q), s=10, sc=cnv.width/s, n=s*s, ctx=cnv.getContext("2d");
+  ctx.fillStyle = "#EEE", ctx.fillRect(0,0,cnv.width,cnv.height);
+  ctx.setTransform(1,0,0,1,0,0); // reset rotate
+  ctx.rotate(Math.PI/2), ctx.translate(0,-cnv.width); // rotate 90
+  for(var i=0,seq=[]; i<n/2; i++) seq[i]=rnd()>.5;
+  for(var i=0; i<n/2; i++) seq.push(seq[n/2-i-(n/2-i-1)%s+i%s-1]);
+  for(var x=y=i=0; i<n; i++,x=i%s) {
+      if(!i || i==n/2) ctx.fillStyle=`hsl(${rnd()*360},${25+rnd()*56}%,${32+rnd()*25}%)`;
+      if(i && !x) y++;
+      if(seq[i]) ctx.fillRect(x*sc,y*sc,sc,sc);
+  }
+}
+gen(Math.random()*2**32, document.querySelector("canvas"));
+for(var i=0; i<176; i++) {
+    var c = document.createElement("canvas"); c.width=30, c.height=30; 
+    gen(Math.random()*2**32, c); document.querySelector("div#o").appendChild(c);
+} 
+</script>
+<style>canvas{margin:4}body{text-align:center;width:640;margin:auto;margin-top:9}</style>
+```
+
+This version uses more sophisticated pixel drawing method, allowing for random pixel densities:
+
+```html
+<input placeholder='Type here'oninput=gen(hash(this.value),document.querySelector('canvas'))><br>
+<canvas width=190 height=190></canvas><div id=o></div>
+<script>
+hash=s=>{for(var i=0,h=9;i<s.length;)h=Math.imul(h^s.charCodeAt(i++),9**9);return h^h>>>9}
+function gen(q, cnv) {
+  var LCG=a=>_=>(a=Math.imul(9**9,a)>>>0)/2**32,
+  rnd=LCG(q), s=10, n=s*s, a=[], ctx=cnv.getContext("2d");
+  ctx.fillStyle = "#EEE", ctx.fillRect(0,0,cnv.width,cnv.height);
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.rotate(Math.PI/2), ctx.translate(0, -cnv.width);
+  for(var i = 0,r = rnd(), u = 0|(2*r*n+8*r+n)*.125; i < u; i++) a[i] = 1;
+  for(var i = 0|n/2, v; i;) v = 0|rnd() * i--, [a[i], a[v]] = [a[v], a[i]];
+  for(var i=0; i<n/2; i++) a.push(a[n/2-i-(n/2-i-1)%s+i%s-1]);
+  for(var x=y=i=0, o = cnv.width/s; i < n; i++, x = i%s)
+    (!i || i==n/2) && (ctx.fillStyle=`hsl(${rnd()*360},${25+rnd()*50}%,${28+rnd()*25}%)`),
+    (i && !x) && y++,
+    (a[i]) && ctx.fillRect(o*x, o*y, o, o);
+}
+
+gen(Math.random()*2**32, document.querySelector("canvas"));
+for(var i=0; i<176; i++) {
+    var c = document.createElement("canvas"); c.width=30, c.height=30; 
+    gen(Math.random()*2**32, c); document.querySelector("div#o").appendChild(c);
+} 
+</script>
+<style>canvas{margin:4}body{text-align:center;width:640;margin:auto;margin-top:9}</style>
+```
+
+<!--
 Two colors as separate layers (newer version, not sure if I have code of this revision):
-
 ![](https://user-images.githubusercontent.com/1408749/44201988-b43d3f80-a118-11e8-8025-80d2c59a7c2e.png)
-
 Here is the code for the 2-color layer version:
-
 ```html
 <input><br><canvas width=128 height=128></canvas><script>
 var cnv = document.querySelector("canvas"), ctx = cnv.getContext("2d"),
@@ -112,6 +224,7 @@ function gen() {
 document.querySelector("input").oninput = gen; gen()
 </script>
 ```
+-->
 
 # Pixicon2
 
