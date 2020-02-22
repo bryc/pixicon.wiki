@@ -35,7 +35,7 @@ for(var i=0; i<176; i++) {
 <style>canvas#a{width:32;margin:4}
 body{text-align:center;width:640;margin:auto;margin-top:9}</style>
 ```
-Slightly modified version that does GitHub (3x5) identicons:
+Slightly modified version that does GitHub (3x5) identicons with HSL colors:
 ```html
 <input placeholder='Type here'oninput=gen(hash(this.value),document.querySelector('canvas'))><br>
 <canvas width=160 height=160></canvas><div id=o></div>
