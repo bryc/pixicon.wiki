@@ -3,6 +3,8 @@
 Normalizes the HSL lightness of purely random RGB values for use in pixicon.
 Ultimately not very effective for nice palettes.
 
+TODO: What about color blending?
+
 ```js
 // RGB2HSL
 function rgb2hsl(a){var n,t,h=a[0]/255,r=a[1]/255,i=a[2]/255,
