@@ -1,0 +1,22 @@
+## Normalizing RGB to HSL
+
+Normalizes the HSL lightness of purely random RGB values for use in pixicon.
+Ultimately not very effective for nice palettes.
+
+```js
+// RGB2HSL
+function rgb2hsl(a){var n,t,h=a[0]/255,r=a[1]/255,i=a[2]/255,
+m=Math.min(h,r,i),M=Math.max(h,r,i),u=M-m;return M==m?n=0:h==
+M?n=(r-i)/u:r==M?n=2+(i-h)/u:i==M&&(n=4+(h-r)/u),(n=Math.min(
+60*n,360))<0&&(n+=360),t=(m+M)/2,[n,100*(M==m?0:t<=.5?u/(M+m)
+:u/(2-M-m)),100*t]}
+
+// Normalize RGB values in HSL space
+function fix(a){return [a[0], a[1], 10 + a[2] % 65]}
+
+cols = [
+  fix(rgb2hsl([rng()*256, rng()*256, rng()*256])),
+  fix(rgb2hsl([rng()*256, rng()*256, rng()*256])),
+  fix(rgb2hsl([rng()*256, rng()*256, rng()*256])),
+  fix(rgb2hsl([rng()*256, rng()*256, rng()*256])),
+]
