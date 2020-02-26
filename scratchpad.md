@@ -20,3 +20,28 @@ cols = [
   fix(rgb2hsl([rng()*256, rng()*256, rng()*256])),
   fix(rgb2hsl([rng()*256, rng()*256, rng()*256])),
 ]
+```
+
+## HSL Palette Generator
+
+Actually seems to give plausible results. TODO: Some way to vary the hue.
+
+```js
+function generatePalette(sat, sati, lit, liti) {
+  for(var i = 0, out = [], hue = rng()*360; i < 4; i++) {
+    out.push([hue, sat, lit].join(','));
+    hue += (11 + rng() * 20) % 360;
+    lit += liti; sat += sati;            
+  }
+  return out;
+}
+
+// Some good settings
+//             (s,  si,  l,  li )
+generatePalette( 15,  20, 20, 15)
+generatePalette(100, -20, 20, 15)
+generatePalette( 80, -10, 20, 15)
+generatePalette( 85,  -7, 15, 18)
+generatePalette( 10,  22, 25, 15)
+generatePalette(39+rng()*5, 12, 12+rng()*45, 11+rng()*7)
+```
