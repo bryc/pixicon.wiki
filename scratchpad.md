@@ -72,3 +72,16 @@ generatePalette(39+rng()*5, 12, 12+rng()*45, 11+rng()*7)
 10,15,40,11
 25,15,35,12
 ```
+
+## HSL Palette Generator v2
+
+```js
+function generatePalette(sat, sati, lit, liti) {
+  for(var i=0, out=[], hue=rng()*360; i < 4; i++) {
+    out.push([hue, sat, lit].join(','));
+    hue += (11 + rng() * 60) % 360;
+    lit += liti; sat += sati;            
+  }
+
+generatePalette(10+rng()*25, 15+rng()*5,  15+rng()*20, 10+rng()*10)
+```
