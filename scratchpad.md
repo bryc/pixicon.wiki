@@ -1,30 +1,23 @@
-## Normalizing RGB to HSL
-
-Normalizes the HSL lightness of purely random RGB values for use in pixicon.
-Ultimately not very effective for nice palettes.
-
-TODO: What about color blending?
+## HSL Palette Generator
 
 ```js
-// RGB2HSL
-function rgb2hsl(a){var n,t,h=a[0]/255,r=a[1]/255,i=a[2]/255,
-m=Math.min(h,r,i),M=Math.max(h,r,i),u=M-m;return M==m?n=0:h==
-M?n=(r-i)/u:r==M?n=2+(i-h)/u:i==M&&(n=4+(h-r)/u),(n=Math.min(
-60*n,360))<0&&(n+=360),t=(m+M)/2,[n,100*(M==m?0:t<=.5?u/(M+m)
-:u/(2-M-m)),100*t]}
-
-// Normalize RGB values in HSL space
-function fix(a){return [a[0], a[1], 10 + a[2] % 65]}
-
-cols = [
-  fix(rgb2hsl([rng()*256, rng()*256, rng()*256])),
-  fix(rgb2hsl([rng()*256, rng()*256, rng()*256])),
-  fix(rgb2hsl([rng()*256, rng()*256, rng()*256])),
-  fix(rgb2hsl([rng()*256, rng()*256, rng()*256])),
-]
+function generatePalette(sat, sati, lit, liti) {
+  for(var i=0, out=[], hue=rng()*360; i < 4; i++) {
+    out.push([hue, sat, lit].join(','));
+    hue += (11 + rng() * 60) % 360;
+    lit += liti; sat += sati;            
+  }
+  return out;
+}
+generatePalette(10+rng()*25, 15+rng()*5,  15+rng()*20, 10+rng()*10)
 ```
 
-## HSL Palette Generator
+This generates palettes such as these:
+
+![f3](https://user-images.githubusercontent.com/1408749/75597989-bbac0b80-5a66-11ea-8444-5460728954ec.png)
+
+
+## HSL Palette Generator (old notes n stuff)
 
 Actually seems to give plausible results. TODO: Some way to vary the hue.
 
@@ -73,20 +66,28 @@ generatePalette(39+rng()*5, 12, 12+rng()*45, 11+rng()*7)
 25,15,35,12
 ```
 
-## HSL Palette Generator v2
+## Normalizing RGB to HSL
+
+Normalizes the HSL lightness of purely random RGB values for use in pixicon.
+Ultimately not very effective for nice palettes.
+
+TODO: What about color blending?
 
 ```js
-function generatePalette(sat, sati, lit, liti) {
-  for(var i=0, out=[], hue=rng()*360; i < 4; i++) {
-    out.push([hue, sat, lit].join(','));
-    hue += (11 + rng() * 60) % 360;
-    lit += liti; sat += sati;            
-  }
-  return out;
-}
-generatePalette(10+rng()*25, 15+rng()*5,  15+rng()*20, 10+rng()*10)
+// RGB2HSL
+function rgb2hsl(a){var n,t,h=a[0]/255,r=a[1]/255,i=a[2]/255,
+m=Math.min(h,r,i),M=Math.max(h,r,i),u=M-m;return M==m?n=0:h==
+M?n=(r-i)/u:r==M?n=2+(i-h)/u:i==M&&(n=4+(h-r)/u),(n=Math.min(
+60*n,360))<0&&(n+=360),t=(m+M)/2,[n,100*(M==m?0:t<=.5?u/(M+m)
+:u/(2-M-m)),100*t]}
+
+// Normalize RGB values in HSL space
+function fix(a){return [a[0], a[1], 10 + a[2] % 65]}
+
+cols = [
+  fix(rgb2hsl([rng()*256, rng()*256, rng()*256])),
+  fix(rgb2hsl([rng()*256, rng()*256, rng()*256])),
+  fix(rgb2hsl([rng()*256, rng()*256, rng()*256])),
+  fix(rgb2hsl([rng()*256, rng()*256, rng()*256])),
+]
 ```
-
-This generates palettes such as these:
-
-![f3](https://user-images.githubusercontent.com/1408749/75597989-bbac0b80-5a66-11ea-8444-5460728954ec.png)
