@@ -82,6 +82,11 @@ function generatePalette(sat, sati, lit, liti) {
     hue += (11 + rng() * 60) % 360;
     lit += liti; sat += sati;            
   }
-
+  return out;
+}
 generatePalette(10+rng()*25, 15+rng()*5,  15+rng()*20, 10+rng()*10)
 ```
+
+This generates palettes such as these:
+
+![f3](https://user-images.githubusercontent.com/1408749/75597989-bbac0b80-5a66-11ea-8444-5460728954ec.png)
