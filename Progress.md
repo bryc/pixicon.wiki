@@ -36,6 +36,8 @@ for(var i=0; i<176; i++) {
 body{text-align:center;width:640;margin:auto;margin-top:9}</style>
 ```
 Slightly modified version that does GitHub (3x5) identicons with HSL colors:
+
+![](https://user-images.githubusercontent.com/1408749/75654405-a8976800-5c2d-11ea-9d0b-0be158de77c6.png)
 ```html
 <input placeholder='Type here'oninput=gen(hash(this.value),document.querySelector('canvas'))><br>
 <canvas width=160 height=160></canvas><div id=o></div>
@@ -94,40 +96,6 @@ for(var i=0; i<176; i++) {
 </script>
 <style>canvas{margin:4}body{text-align:center;width:640;margin:auto;margin-top:9}</style>
 </script>
-```
-
-```js
-// notes:
-oldcolor = `hsl(${rnd()*360},${25+rnd()*80}%,${25+rnd()*25}%)` // original colors
-newcolor = `hsl(${rnd()*360},${25+rnd()*56}%,${32+rnd()*25}%)` // less saturated, less dark
-newcolo2 = `hsl(${rnd()*360},${25+rnd()*50}%,${28+rnd()*25}%)` // slightly modified
-// later algorithm: generate specific number of pixels within range, then shuffle
-for(var f = n/2/3.5, h = n/2/1.3, i = 0, u = ~~(rnd()*(h-f+1)+f); i<u; s++) a[i] = 1;
-for(var v, i = n/2; i;) v = ~~(rnd()*i--), [a[i], a[v]] = [a[v], a[i]];
-// Set canvas dimensions if not already set (performance boost). Not sure if still relevant
-if(t.width !== q) {
-  t.width = t.height = q,
-  t.style.imageRendering = "-moz-crisp-edges",
-  t.style.imageRendering = "pixelated";
-}
-// old HSL generator 1
-    function HSL(col, sat, lit) {
-        function round(i){return Math.round(i)}
-        var H = round(col* (360/96) % 360);
-        var S = round(20 + (sat/255 * 80 % 80));
-        var L = round(25 + (lit/255 * 26 % 26));
-        return "hsl("+H+","+S+"%,"+L+"%)";
-    }
-// old HSL generator 2
-function z(t, r, e, i=0) {
-    var set = [
-        [999*t%360, 24+80*r%40, 26+70*e%40],
-        [999*t%360, 9*r%10, 15+36*e%50],
-        [999*t%360, 14*r%40, 37+36*e%40]
-    ];
-    return "hsl("+ ~~set[i][0] +","+ ~~set[i][1] +"%,"+ ~~set[i][2] +"%)";
-}
-
 ```
 
 A slight update to this version using horizontal flipping:
@@ -281,3 +249,38 @@ function hsv2rgb(hsv) {
 I definitely want to stick with the 11x11 size, as it's small enough to differentiate at 32x32 or 48x48 sizes.
 
 It will be best to designing the pattern procedurally. Choosing the base pattern, background, the inner pattern, and the overlay pattern.
+
+
+```js
+// notes:
+oldcolor = `hsl(${rnd()*360},${25+rnd()*80}%,${25+rnd()*25}%)` // original colors
+newcolor = `hsl(${rnd()*360},${25+rnd()*56}%,${32+rnd()*25}%)` // less saturated, less dark
+newcolo2 = `hsl(${rnd()*360},${25+rnd()*50}%,${28+rnd()*25}%)` // slightly modified
+// later algorithm: generate specific number of pixels within range, then shuffle
+for(var f = n/2/3.5, h = n/2/1.3, i = 0, u = ~~(rnd()*(h-f+1)+f); i<u; s++) a[i] = 1;
+for(var v, i = n/2; i;) v = ~~(rnd()*i--), [a[i], a[v]] = [a[v], a[i]];
+// Set canvas dimensions if not already set (performance boost). Not sure if still relevant
+if(t.width !== q) {
+  t.width = t.height = q,
+  t.style.imageRendering = "-moz-crisp-edges",
+  t.style.imageRendering = "pixelated";
+}
+// old HSL generator 1
+    function HSL(col, sat, lit) {
+        function round(i){return Math.round(i)}
+        var H = round(col* (360/96) % 360);
+        var S = round(20 + (sat/255 * 80 % 80));
+        var L = round(25 + (lit/255 * 26 % 26));
+        return "hsl("+H+","+S+"%,"+L+"%)";
+    }
+// old HSL generator 2
+function z(t, r, e, i=0) {
+    var set = [
+        [999*t%360, 24+80*r%40, 26+70*e%40],
+        [999*t%360, 9*r%10, 15+36*e%50],
+        [999*t%360, 14*r%40, 37+36*e%40]
+    ];
+    return "hsl("+ ~~set[i][0] +","+ ~~set[i][1] +"%,"+ ~~set[i][2] +"%)";
+}
+
+```
